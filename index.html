@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f0f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Timemaster">
+<meta name="description" content="LifeOS Timemaster — 离线时间记录 PWA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<link rel="manifest" href="manifest.json">
+<title>🧭 LifeOS Timemaster</title>
+
+<style>
+  /* ================================================================
+     LifeOS Timemaster V0 — 完整样式（暗色主题 / 移动优先 / PWA）
+     ================================================================ */
+
+  :root {
+    --bg: #0f0f23;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --border: #2a2a4a;
+    --text: #e0e0e0;
+    --text2: #a0a0b0;
+    --accent: #00d4ff;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --warn: #ffa502;
+    --safe-bottom: env(safe-area-inset-bottom, 16px);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --touch-min: 48px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { height:100%; -webkit-tap-highlight-color:transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px 16px calc(var(--safe-bottom) + 80px);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-left { display:flex; align-items:center; gap:8px; }
+  .logo { font-size:28px; }
+  .title { font-size:18px; font-weight:700; letter-spacing:-0.3px; }
+  .subtitle { font-size:12px; color:var(--text2); }
+  .btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .btn:active { transform:scale(0.95); background:var(--border); }
+  .btn.accent { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
+  .btn.danger { background:var(--danger); border-color:var(--danger); }
+  .btn-sm { padding:6px 12px; font-size:12px; min-height:36px; min-width:36px; border-radius:8px; }
+
+  /* ---------- Timer Section ---------- */
+  .timer-section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .timer-category {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 4px;
+    min-height: 20px;
+  }
+  .timer-category .emoji { font-size:20px; vertical-align:middle; }
+  .timer-display {
+    font-size: 56px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin: 8px 0;
+    line-height: 1.1;
+  }
+  .timer-display.paused { color: var(--text2); }
+  .timer-display.running { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%,100% { opacity:1; }
+    50% { opacity:0.7; }
+  }
+  .timer-btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .timer-btn-row .btn {
+    font-size: 18px;
+    padding: 14px 32px;
+    border-radius: var(--radius);
+    min-width: 120px;
+  }
+
+  /* ---------- Category Grid ---------- */
+  .section-label {
+    font-size: 12px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .cat-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cat-btn:active { transform:scale(0.94); }
+  .cat-btn .emoji { font-size:28px; }
+  .cat-btn .name { font-size:13px; color:var(--text); font-weight:500; }
+  .cat-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,212,255,0.25);
+    background: #0d2b3e;
+  }
+
+  /* ---------- Review Section ---------- */
+  .review-section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .review-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .review-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .review-row .emoji { font-size:16px; width:24px; text-align:center; }
+  .review-row .cat-name { width:40px; flex-shrink:0; }
+  .review-row .bar-wrap {
+    flex:1;
+    height:8px;
+    background:var(--surface2);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .review-row .bar-fill {
+    height:100%;
+    border-radius:4px;
+    transition: width 0.4s ease;
+  }
+  .review-row .time { width:52px; text-align:right; color:var(--text2); font-variant-numeric:tabular-nums; }
+  .review-row .pct { width:36px; text-align:right; color:var(--text2); font-size:11px; }
+  .review-total {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline-section {
+    margin-bottom: 16px;
+  }
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin-bottom: 8px;
+    font-size: 13px;
+    position: relative;
+  }
+  .timeline-item .time-range { color:var(--text2); font-size:12px; min-width:96px; font-variant-numeric:tabular-nums; }
+  .timeline-item .tl-emoji { font-size:18px; }
+  .timeline-item .tl-name { flex:1; }
+  .timeline-item .tl-dur { color:var(--text2); font-size:12px; }
+  .timeline-item .tl-del {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 8px;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+  .timeline-item .tl-del:active { opacity:1; }
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text2);
+    font-size: 14px;
+  }
+  .empty-state .big-emoji { font-size: 40px; display:block; margin-bottom:10px; }
+
+  /* ---------- Action Bar ---------- */
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .action-bar .btn { flex:1; min-width:0; font-size:13px; }
+
+  /* ---------- Install Prompt ---------- */
+  .install-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    padding: 12px 16px calc(12px + var(--safe-bottom));
+    display: none;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .install-bar.show { display:flex; }
+  .install-bar .msg { flex:1; font-size:14px; }
+  .install-bar .close-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 8px;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast-container {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeInOut 2.5s ease forwards;
+    pointer-events: auto;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.success { border-color: var(--success); }
+  .toast.error { border-color: var(--danger); }
+  @keyframes fadeInOut {
+    0% { opacity:0; transform:translateY(-10px); }
+    15% { opacity:1; transform:translateY(0); }
+    75% { opacity:1; transform:translateY(0); }
+    100% { opacity:0; transform:translateY(-10px); }
+  }
+
+  /* ---------- Hidden file input ---------- */
+  #importFile { display:none; }
+
+  /* ---------- Responsive ---------- */
+  @media (min-width: 500px) {
+    body { max-width:480px; margin:0 auto; }
+    .category-grid { grid-template-columns: repeat(4, 1fr); }
+    .timer-display { font-size:64px; }
+  }
+  @media (min-width: 768px) {
+    body { max-width:520px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="header">
+  <div class="header-left">
+    <span class="logo">🧭</span>
+    <div>
+      <div class="title">LifeOS Timemaster</div>
+      <div class="subtitle" id="dateDisplay">—</div>
+    </div>
+  </div>
+  <button class="btn btn-sm" id="btnImport" title="导入数据">📥 导入</button>
+</div>
+
+<!-- ========== TIMER ========== -->
+<div class="timer-section" id="timerSection">
+  <div class="timer-category" id="timerCategory"></div>
+  <div class="timer-display paused" id="timerDisplay">00:00:00</div>
+  <div class="timer-btn-row" id="timerBtnRow" style="display:none">
+    <button class="btn danger" id="btnStop">⏹️ 停止</button>
+  </div>
+</div>
+
+<!-- ========== CATEGORIES ========== -->
+<div class="section-label">选择活动类型</div>
+<div class="category-grid" id="categoryGrid"></div>
+
+<!-- ========== REVIEW ========== -->
+<div class="review-section" id="reviewSection">
+  <div class="review-title">📊 今日复盘</div>
+  <div id="reviewContent"><div class="empty-state">暂无记录</div></div>
+</div>
+
+<!-- ========== TIMELINE ========== -->
+<div class="timeline-section">
+  <div class="section-label">📋 今日时间线</div>
+  <div id="timelineContent">
+    <div class="empty-state"><span class="big-emoji">⏱️</span>还没有记录，点击上方按钮开始</div>
+  </div>
+</div>
+
+<!-- ========== ACTIONS ========== -->
+<div class="action-bar">
+  <button class="btn" id="btnExportToday">📤 导出今日数据</button>
+  <button class="btn" id="btnExportAll">📤 导出全部数据</button>
+</div>
+
+<!-- ========== INSTALL PROMPT ========== -->
+<div class="install-bar" id="installBar">
+  <span class="msg">📱 添加到主屏幕，随时离线记录</span>
+  <button class="btn btn-sm accent" id="btnInstall">安装</button>
+  <button class="close-btn" id="btnInstallClose">✕</button>
+</div>
+
+<!-- ========== TOAST CONTAINER ========== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ========== HIDDEN FILE INPUT ========== -->
+<input type="file" id="importFile" accept=".json">
+
+<script>
+/* ================================================================
+   PWA 状态检测 & 安装提示
+   在应用逻辑之前运行，确保尽早检测 beforeinstallprompt
+   ================================================================ */
+let deferredPrompt = null;
+let pwaReady = { sw: false, manifest: false };
+
+function checkPwaReady() {
+  if (pwaReady.sw && pwaReady.manifest) {
+    console.log('[PWA] 全部就绪 — 可安装');
+    // 即使 beforeinstallprompt 没触发，也显示手动安装提示
+    setTimeout(() => {
+      if (!deferredPrompt && !installBar.classList.contains('show')) {
+        showInstallManual();
+      }
+    }, 2000);
+  }
+}
+
+function showInstallManual() {
+  installBar.querySelector('.msg').textContent = '📱 添加到主屏幕：浏览器菜单 → 添加到桌面';
+  installBar.querySelector('#btnInstall').textContent = '了解';
+  installBar.querySelector('#btnInstall').onclick = () => installBar.classList.remove('show');
+  installBar.classList.add('show');
+}
+
+// 尽早监听 beforeinstallprompt
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBar.querySelector('.msg').textContent = '📱 添加到主屏幕，随时离线记录';
+  installBar.querySelector('#btnInstall').textContent = '安装';
+  installBar.querySelector('#btnInstall').onclick = null;
+  installBar.classList.add('show');
+  console.log('[PWA] beforeinstallprompt 已触发');
+});
+
+// 应用安装后隐藏提示
+window.addEventListener('appinstalled', () => {
+  installBar.classList.remove('show');
+  deferredPrompt = null;
+  console.log('[PWA] 应用已安装');
+});
+</script>
+
+<script>
+/* ================================================================
+   LifeOS Timemaster V0 — 完整应用逻辑
+   ================================================================ */
+
+// ---------- 常量 ----------
+const CATEGORIES = [
+  { id: 'work',         name: '工作', emoji: '💼', color: '#4A90D9' },
+  { id: 'study',        name: '学习', emoji: '📚', color: '#7B68EE' },
+  { id: 'exercise',     name: '运动', emoji: '🏃', color: '#4CAF50' },
+  { id: 'eat',          name: '吃饭', emoji: '🍜', color: '#FF9800' },
+  { id: 'rest',         name: '休息', emoji: '😴', color: '#9E9E9E' },
+  { id: 'entertainment',name: '娱乐', emoji: '🎮', color: '#E91E63' },
+  { id: 'other',        name: '其他', emoji: '📝', color: '#607D8B' }
+];
+
+const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+// ---------- 数据管理 ----------
+const LS_KEY = 'lifeos_timemaster_data';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return { entries: [], activeEntry: null };
+    return JSON.parse(raw);
+  } catch (e) {
+    return { entries: [], activeEntry: null };
+  }
+}
+
+function saveData(data) {
+  localStorage.setItem(LS_KEY, JSON.stringify(data));
+}
+
+let appData = loadData();
+
+// 清理可能残留的活跃计时（跨天自动结束）
+function sanitizeData() {
+  const today = dateKey(new Date());
+  if (appData.activeEntry) {
+    const activeDay = dateKey(new Date(appData.activeEntry.startTime));
+    if (activeDay < today) {
+      // 昨天的活跃计时：自动在昨天 23:59:59 结束
+      const autoEnd = new Date(appData.activeEntry.startTime);
+      autoEnd.setHours(23, 59, 59, 0);
+      appData.entries.push({
+        id: genId(),
+        category: appData.activeEntry.category,
+        startTime: appData.activeEntry.startTime,
+        endTime: autoEnd.toISOString(),
+        note: '（自动结束）'
+      });
+      appData.activeEntry = null;
+      saveData(appData);
+    }
+  }
+}
+sanitizeData();
+
+// ---------- 工具函数 ----------
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function dateKey(d) { return d.toISOString().slice(0, 10); } // "2026-05-08"
+
+function todayKey() { return dateKey(new Date()); }
+
+function formatTime(d) {
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+function formatDuration(ms) {
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${sec}s`;
+  return `${sec}s`;
+}
+
+function formatDurationHM(ms) {
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+function getTodayEntries() {
+  const today = todayKey();
+  return appData.entries.filter(e => dateKey(new Date(e.startTime)) === today);
+}
+
+function getTodayAndYesterdayEntries() {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const keys = [dateKey(today), dateKey(yesterday)];
+  return appData.entries.filter(e => keys.includes(dateKey(new Date(e.startTime))));
+}
+
+function getCategoryTotal(entries, catId) {
+  return entries
+    .filter(e => e.category === catId)
+    .reduce((sum, e) => sum + (new Date(e.endTime) - new Date(e.startTime)), 0);
+}
+
+// ---------- 震动反馈 ----------
+function vibrate(style = 'light') {
+  try {
+    if (!navigator.vibrate) return;
+    if (style === 'medium') navigator.vibrate(15);
+    else if (style === 'heavy') navigator.vibrate([10, 40, 10]);
+    else navigator.vibrate(8);
+  } catch (_) {}
+}
+
+// ---------- Toast ----------
+function showToast(msg, type = '') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+// ---------- 安装按钮事件 ----------
+const installBar = document.getElementById('installBar');
+
+document.getElementById('btnInstall').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const result = await deferredPrompt.userChoice;
+  console.log('[PWA] 安装结果:', result.outcome);
+  deferredPrompt = null;
+  installBar.classList.remove('show');
+});
+
+document.getElementById('btnInstallClose').addEventListener('click', () => {
+  installBar.classList.remove('show');
+});
+
+// iOS Safari 提示（beforeinstallprompt 在 iOS 上不触发）
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone) {
+  setTimeout(() => {
+    if (!deferredPrompt && !installBar.classList.contains('show')) {
+      installBar.querySelector('.msg').textContent = '📱 iOS: 点击分享 → 添加到主屏幕';
+      installBar.querySelector('#btnInstall').textContent = '知道了';
+      installBar.querySelector('#btnInstall').onclick = () => installBar.classList.remove('show');
+      installBar.classList.add('show');
+    }
+  }, 3000);
+}
+
+// ---------- Service Worker 注册 ----------
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { scope: './' })
+    .then(reg => {
+      console.log('[App] SW 注册成功:', reg.scope);
+      pwaReady.sw = true;
+      checkPwaReady();
+      // 监听更新
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            showToast('🔄 新版本已缓存，刷新后生效', 'success');
+          }
+        });
+      });
+    })
+    .catch(err => {
+      console.warn('[App] SW 注册失败（可能需要 HTTPS 或 localhost）:', err.message);
+    });
+}
+
+// ---------- 渲染 ----------
+const timerDisplay = document.getElementById('timerDisplay');
+const timerCategory = document.getElementById('timerCategory');
+const timerBtnRow = document.getElementById('timerBtnRow');
+const categoryGrid = document.getElementById('categoryGrid');
+const reviewContent = document.getElementById('reviewContent');
+const timelineContent = document.getElementById('timelineContent');
+const dateDisplay = document.getElementById('dateDisplay');
+
+let timerInterval = null;
+
+function renderAll() {
+  renderDate();
+  renderTimer();
+  renderCategories();
+  renderReview();
+  renderTimeline();
+}
+
+function renderDate() {
+  const now = new Date();
+  const weekdays = ['日','一','二','三','四','五','六'];
+  dateDisplay.textContent = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} 星期${weekdays[now.getDay()]}`;
+}
+
+function renderTimer() {
+  if (appData.activeEntry) {
+    const cat = CAT_MAP[appData.activeEntry.category];
+    timerCategory.innerHTML = `<span class="emoji">${cat.emoji}</span> ${cat.name} 进行中…`;
+    timerDisplay.className = 'timer-display running';
+    timerBtnRow.style.display = 'flex';
+    updateTimerDisplay();
+    if (!timerInterval) {
+      timerInterval = setInterval(updateTimerDisplay, 200);
+    }
+  } else {
+    timerCategory.textContent = '';
+    timerDisplay.textContent = '00:00:00';
+    timerDisplay.className = 'timer-display paused';
+    timerBtnRow.style.display = 'none';
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+}
+
+function updateTimerDisplay() {
+  if (!appData.activeEntry) return;
+  const elapsed = Date.now() - new Date(appData.activeEntry.startTime).getTime();
+  const s = Math.floor(elapsed / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  timerDisplay.textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+// 每秒更新一次日期显示（跨天时刷新）
+setInterval(() => {
+  renderDate();
+  // 跨天自动结束计时
+  if (appData.activeEntry && dateKey(new Date()) !== dateKey(new Date(appData.activeEntry.startTime))) {
+    stopTimer();
+    renderAll();
+    showToast('🌅 已跨天，计时自动结束');
+  }
+}, 10000);
+
+function renderCategories() {
+  const activeCatId = appData.activeEntry?.category || null;
+  categoryGrid.innerHTML = CATEGORIES.map(cat => `
+    <button class="cat-btn${cat.id === activeCatId ? ' active' : ''}"
+            data-cat="${cat.id}"
+            style="${cat.id === activeCatId ? '' : ''}">
+      <span class="emoji">${cat.emoji}</span>
+      <span class="name">${cat.name}</span>
+    </button>
+  `).join('');
+
+  // 绑定点击事件
+  categoryGrid.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      vibrate('medium');
+      const catId = btn.dataset.cat;
+      if (appData.activeEntry) {
+        if (appData.activeEntry.category === catId) {
+          // 点击同一类别 → 停止
+          stopTimer();
+        } else {
+          // 切换类别
+          stopTimer();
+          startTimer(catId);
+        }
+      } else {
+        startTimer(catId);
+      }
+      renderAll();
+    });
+  });
+}
+
+function startTimer(catId) {
+  appData.activeEntry = {
+    category: catId,
+    startTime: new Date().toISOString()
+  };
+  saveData(appData);
+  vibrate('medium');
+  showToast(`▶️ 开始 ${CAT_MAP[catId].name}`, 'success');
+}
+
+function stopTimer() {
+  if (!appData.activeEntry) return;
+  const entry = {
+    id: genId(),
+    category: appData.activeEntry.category,
+    startTime: appData.activeEntry.startTime,
+    endTime: new Date().toISOString(),
+    note: ''
+  };
+  appData.entries.push(entry);
+  appData.activeEntry = null;
+  saveData(appData);
+  vibrate('heavy');
+  const dur = formatDuration(new Date(entry.endTime) - new Date(entry.startTime));
+  showToast(`⏹️ ${CAT_MAP[entry.category].name} 完成 — ${dur}`, 'success');
+}
+
+document.getElementById('btnStop').addEventListener('click', () => {
+  stopTimer();
+  renderAll();
+});
+
+function renderReview() {
+  const todayEntries = getTodayEntries();
+  if (todayEntries.length === 0 && !appData.activeEntry) {
+    reviewContent.innerHTML = '<div class="empty-state">暂无记录</div>';
+    return;
+  }
+
+  const totals = {};
+  let grandTotal = 0;
+  for (const cat of CATEGORIES) {
+    totals[cat.id] = getCategoryTotal(todayEntries, cat.id);
+    grandTotal += totals[cat.id];
+  }
+  // 如果当前有活跃计时，也计入
+  if (appData.activeEntry) {
+    const elapsed = Date.now() - new Date(appData.activeEntry.startTime).getTime();
+    totals[appData.activeEntry.category] += elapsed;
+    grandTotal += elapsed;
+  }
+
+  const maxMs = Math.max(...Object.values(totals), 1);
+
+  reviewContent.innerHTML = CATEGORIES
+    .filter(cat => totals[cat.id] > 0)
+    .map(cat => {
+      const ms = totals[cat.id];
+      const pct = grandTotal > 0 ? Math.round(ms / grandTotal * 100) : 0;
+      const barPct = Math.round(ms / maxMs * 100);
+      return `
+        <div class="review-row">
+          <span class="emoji">${cat.emoji}</span>
+          <span class="cat-name">${cat.name}</span>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:${barPct}%;background:${cat.color}"></div>
+          </div>
+          <span class="time">${formatDurationHM(ms)}</span>
+          <span class="pct">${pct}%</span>
+        </div>
+      `;
+    }).join('') + `
+      <div class="review-total">总计：${formatDuration(grandTotal)}</div>
+    `;
+}
+
+function renderTimeline() {
+  let todayEntries = getTodayEntries();
+  // 按开始时间排序
+  todayEntries.sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+
+  if (todayEntries.length === 0 && !appData.activeEntry) {
+    timelineContent.innerHTML = '<div class="empty-state"><span class="big-emoji">⏱️</span>还没有记录，点击上方按钮开始</div>';
+    return;
+  }
+
+  let html = todayEntries.map(e => {
+    const cat = CAT_MAP[e.category] || { emoji: '❓', color: '#999' };
+    const start = new Date(e.startTime);
+    const end = new Date(e.endTime);
+    const dur = formatDuration(end - start);
+    return `
+      <div class="timeline-item" style="border-left-color:${cat.color}" data-id="${e.id}">
+        <span class="time-range">${formatTime(start)} - ${formatTime(end)}</span>
+        <span class="tl-emoji">${cat.emoji}</span>
+        <span class="tl-name">${cat.name}</span>
+        <span class="tl-dur">${dur}</span>
+        <button class="tl-del" data-id="${e.id}" title="删除">🗑️</button>
+      </div>
+    `;
+  }).join('');
+
+  // 如果有活跃计时，显示进行中的条目
+  if (appData.activeEntry) {
+    const cat = CAT_MAP[appData.activeEntry.category];
+    const start = new Date(appData.activeEntry.startTime);
+    const elapsed = Date.now() - start.getTime();
+    html += `
+      <div class="timeline-item" style="border-left-color:${cat.color};opacity:0.8">
+        <span class="time-range">${formatTime(start)} - 进行中</span>
+        <span class="tl-emoji">${cat.emoji}</span>
+        <span class="tl-name">${cat.name}</span>
+        <span class="tl-dur">${formatDuration(elapsed)}</span>
+        <span style="color:var(--accent);font-size:11px">● LIVE</span>
+      </div>
+    `;
+  }
+
+  timelineContent.innerHTML = html;
+
+  // 绑定删除按钮
+  timelineContent.querySelectorAll('.tl-del').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      deleteEntry(id);
+    });
+  });
+}
+
+function deleteEntry(id) {
+  if (!confirm('确定删除这条记录吗？')) return;
+  appData.entries = appData.entries.filter(e => e.id !== id);
+  saveData(appData);
+  vibrate('medium');
+  showToast('🗑️ 记录已删除');
+  renderAll();
+}
+
+// ---------- 导出功能 ----------
+function exportJSON(data, filename) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('btnExportToday').addEventListener('click', () => {
+  vibrate('medium');
+  const data = getTodayAndYesterdayEntries();
+  if (data.length === 0) {
+    showToast('⚠️ 今明两天暂无记录', 'error');
+    return;
+  }
+  /*
+   * 【同步工作流说明】
+   * 用户日常流程：
+   * 1. 手机打开 PWA → 记录时间 → 数据自动存 localStorage
+   * 2. 晚上点"导出今日数据" → 通过微信/邮件/网盘发到电脑
+   * 3. 电脑 Claude Code 读取 JSON → 分析 → 生成复盘
+   * （后续可优化为自动同步，目前手动）
+   */
+  const today = new Date();
+  const ds = `${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
+  const filename = `lifos_data_${ds}.json`;
+  exportJSON({
+    app: 'LifeOS Timemaster V0',
+    exportType: 'today_and_yesterday',
+    exportDate: today.toISOString(),
+    entryCount: data.length,
+    entries: data
+  }, filename);
+  showToast(`📤 已导出 ${data.length} 条记录`, 'success');
+});
+
+document.getElementById('btnExportAll').addEventListener('click', () => {
+  vibrate('medium');
+  if (appData.entries.length === 0 && !appData.activeEntry) {
+    showToast('⚠️ 暂无任何记录', 'error');
+    return;
+  }
+  const all = [...appData.entries];
+  // 如果有活跃计时，也包含进去
+  if (appData.activeEntry) {
+    all.push({
+      id: genId(),
+      category: appData.activeEntry.category,
+      startTime: appData.activeEntry.startTime,
+      endTime: new Date().toISOString(),
+      note: '（导出时仍在进行中）'
+    });
+  }
+  const today = new Date();
+  const ds = `${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
+  const filename = `lifos_data_${ds}_all.json`;
+  exportJSON({
+    app: 'LifeOS Timemaster V0',
+    exportType: 'all',
+    exportDate: today.toISOString(),
+    entryCount: all.length,
+    entries: all
+  }, filename);
+  showToast(`📤 已导出全部 ${all.length} 条记录`, 'success');
+});
+
+// ---------- 导入功能 ----------
+/*
+ * 智能合并策略：
+ * - 不会覆盖现有数据
+ * - 检测重复条目（相同时间段 + 相同类别 = 重复）
+ * - 重复条目自动跳过并统计
+ * - 新条目追加到 entries 数组
+ */
+
+function hasOverlap(e1, e2) {
+  const s1 = new Date(e1.startTime).getTime();
+  const e1end = new Date(e1.endTime).getTime();
+  const s2 = new Date(e2.startTime).getTime();
+  const e2end = new Date(e2.endTime).getTime();
+  // 时间段重叠 + 类别相同 = 重复
+  if (e1.category !== e2.category) return false;
+  return s1 < e2end && s2 < e1end;
+}
+
+document.getElementById('btnImport').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!imported.entries || !Array.isArray(imported.entries)) {
+        throw new Error('无效的数据格式：缺少 entries 数组');
+      }
+      let added = 0, skipped = 0;
+      for (const newEntry of imported.entries) {
+        if (!newEntry.category || !newEntry.startTime || !newEntry.endTime) {
+          skipped++;
+          continue;
+        }
+        // 检测与现有条目的重复
+        const isDuplicate = appData.entries.some(existing => hasOverlap(existing, newEntry));
+        if (isDuplicate) {
+          skipped++;
+          continue;
+        }
+        // 确保有 id
+        if (!newEntry.id) newEntry.id = genId();
+        if (!newEntry.note) newEntry.note = '';
+        appData.entries.push(newEntry);
+        added++;
+      }
+      saveData(appData);
+      sanitizeData();
+      renderAll();
+      vibrate('heavy');
+      showToast(`📥 导入完成：新增 ${added} 条，跳过 ${skipped} 条${skipped > 0 ? '（重复/无效）' : ''}`, 'success');
+    } catch (err) {
+      showToast(`❌ 导入失败：${err.message}`, 'error');
+    }
+  };
+  reader.readAsText(file);
+  // 重置 input 以允许重复选同一文件
+  e.target.value = '';
+});
+
+// ---------- 初始化 ----------
+function init() {
+  renderAll();
+
+  // 如果有活跃计时，启动定时器更新
+  if (appData.activeEntry) {
+    timerInterval = setInterval(updateTimerDisplay, 200);
+  }
+
+  // 每 30 秒渲染一次复盘和日期（处理跨天等情况）
+  setInterval(() => {
+    renderReview();
+    renderDate();
+  }, 30000);
+
+  console.log('🧭 LifeOS Timemaster V0 已就绪');
+  console.log(`   ${appData.entries.length} 条历史记录`);
+  console.log('   Service Worker:', navigator.serviceWorker?.controller ? '已激活' : '未注册');
+  console.log('   localStorage:', LS_KEY in localStorage ? '已初始化' : '首次使用');
+}
+
+init();
+
+// 验证 manifest 是否可加载
+fetch('/manifest.json')
+  .then(r => { if (r.ok) { pwaReady.manifest = true; checkPwaReady(); } })
+  .catch(() => {});
+</script>
+
+</body>
+</html>

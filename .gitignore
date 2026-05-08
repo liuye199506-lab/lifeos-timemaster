@@ -1,0 +1,7 @@
+ngrok.exe
+*.zip
+server.crt
+server.key
+__pycache__/
+*.pyc
+.DS_Store
